@@ -14,7 +14,7 @@ class VideoPage extends StatefulWidget {
 class _VideoPageState extends State<VideoPage> {
   final data = const [
     ['Sungai Ikan Warna-Warni', 'Ribuan ikan di air sejernih kaca, cuma di Pelang Tuban',
-     'https://videos.pexels.com/video-files/854382/854382-hd_1920_1080_30fps.mp4', '12,4 rb', '318'],
+     'https://videos.pexels.com/video-files/10496570/10496570-hd_1920_1080_25fps.mp4', '12,4 rb', '318'],
     ['Sejuknya Kebun Sagu', 'Teduh, asri, cocok buat healing bareng keluarga',
      'https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4', '8,1 rb', '204'],
     ['Sungai Jernih Pelang', 'Airnya bening, ikannya kelihatan dari jembatan',
