@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'tiket_page.dart';
+import 'video_page.dart';
 
 void main() => runApp(const WisataPelangApp());
 
@@ -37,7 +39,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: menu == 1 ? const VideoPage() : const BerandaPage(),
+      body: menu == 1 ? VideoPage(onBeli: () => setState(() => menu = 2)) : menu == 2 ? const TiketPage() : menu == 3 ? const ProfilPage() : BerandaPage(onBeli: () => setState(() => menu = 2)),
       bottomNavigationBar: NavigationBar(
         selectedIndex: menu,
         onDestinationSelected: (i) => setState(() => menu = i),
@@ -55,7 +57,8 @@ class _HomePageState extends State<HomePage> {
 }
 
 class BerandaPage extends StatelessWidget {
-  const BerandaPage({super.key});
+  final VoidCallback onBeli;
+  const BerandaPage({super.key, required this.onBeli});
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +70,7 @@ class BerandaPage extends StatelessWidget {
             SizedBox(
               height: 390,
               width: double.infinity,
-              child: Image.network(
-                'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=1200',
-                fit: BoxFit.cover,
-              ),
+              child: Image.asset('assets/images/hero_pelang.jpg', fit: BoxFit.cover),
             ),
             Container(
               height: 390,
@@ -176,7 +176,7 @@ class BerandaPage extends StatelessWidget {
                   ),
                 ),
                 FilledButton(
-                  onPressed: () {},
+                  onPressed: onBeli,
                   style: FilledButton.styleFrom(
                     backgroundColor: kuning,
                     foregroundColor: Colors.black,
@@ -208,7 +208,7 @@ class BerandaPage extends StatelessWidget {
               FotoCard(
                 judul: 'Ikan Warna-Warni',
                 sub: 'Sungai jernih',
-                gambar: 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=800',
+                gambar: 'assets/images/hero_pelang.jpg',
               ),
               FotoCard(
                 judul: 'Bubur & Gendos Sagu',
@@ -259,7 +259,7 @@ class FotoCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.network(gambar, fit: BoxFit.cover),
+            gambar.startsWith('assets/') ? Image.asset(gambar, fit: BoxFit.cover) : Image.network(gambar, fit: BoxFit.cover),
             Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -321,77 +321,16 @@ class InfoRow extends StatelessWidget {
   }
 }
 
-class VideoPage extends StatelessWidget {
-  const VideoPage({super.key});
 
+class ProfilPage extends StatelessWidget {
+  const ProfilPage({super.key});
   @override
   Widget build(BuildContext context) {
-    final videos = [
-      ['Sungai Ikan Warna-Warni', 'Ribuan ikan di air sejernih kaca', 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=900'],
-      ['Bubur & Gendos Sagu', 'Kuliner langka khas Wisata Pelang Tuban', 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900'],
-      ['Sejuknya Kebun Sagu', 'Teduh, asri, cocok buat healing keluarga', 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900'],
-    ];
-
-    return PageView.builder(
-      scrollDirection: Axis.vertical,
-      itemCount: videos.length,
-      itemBuilder: (context, i) {
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.network(videos[i][2], fit: BoxFit.cover),
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.black38, Colors.transparent, Colors.black87],
-                ),
-              ),
-            ),
-            const Center(
-              child: CircleAvatar(
-                radius: 36,
-                backgroundColor: Colors.white,
-                child: Icon(Icons.play_arrow, size: 42, color: hijau),
-              ),
-            ),
-            Positioned(
-              left: 20,
-              right: 90,
-              bottom: 36,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('@wisatapelangtuban', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 8),
-                  Text(videos[i][0], style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
-                  Text(videos[i][1], style: const TextStyle(color: Colors.white70)),
-                  const SizedBox(height: 14),
-                  FilledButton(
-                    onPressed: () {},
-                    style: FilledButton.styleFrom(backgroundColor: kuning, foregroundColor: Colors.black),
-                    child: const Text('Beli Tiket Rp5.000', style: TextStyle(fontWeight: FontWeight.w900)),
-                  ),
-                ],
-              ),
-            ),
-            const Positioned(
-              right: 18,
-              bottom: 36,
-              child: Column(
-                children: [
-                  Icon(Icons.favorite, color: Colors.white, size: 34),
-                  Text('Suka', style: TextStyle(color: Colors.white)),
-                  SizedBox(height: 18),
-                  Icon(Icons.share, color: Colors.white, size: 32),
-                  Text('Bagikan', style: TextStyle(color: Colors.white)),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
+    return const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      CircleAvatar(radius: 42, backgroundColor: Color(0xFFD1FAE5), child: Icon(Icons.person, size: 48, color: hijau)),
+      SizedBox(height: 16),
+      Text('Pengunjung Pelang', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+      Text('Masuk untuk menyimpan tiketmu', style: TextStyle(color: Colors.black54)),
+    ]));
   }
 }
