@@ -3,6 +3,7 @@ import 'beranda_page.dart';
 import 'tiket_page.dart';
 import 'video_page.dart';
 import 'petugas_page.dart';
+import 'profil_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -49,7 +50,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: menu == 1 ? VideoPage(onBeli: () => setState(() => menu = 2)) : menu == 2 ? const TiketPage() : menu == 3 ? const ProfilPage() : BerandaPage(onBeli: () => setState(() => menu = 2)),
+      body: menu == 1 ? VideoPage(onBeli: () => setState(() => menu = 2)) : menu == 2 ? const TiketPage() : menu == 3 ? const ProfilPageBaru() : BerandaPage(onBeli: () => setState(() => menu = 2)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => setState(() => menu = 2),
         backgroundColor: hijau,
