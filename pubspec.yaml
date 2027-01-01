@@ -38,6 +38,8 @@ dependencies:
   video_player: any
   qr_flutter: any
   url_launcher: any
+  flutter_map: any
+  latlong2: any
 
 dev_dependencies:
   flutter_test:
