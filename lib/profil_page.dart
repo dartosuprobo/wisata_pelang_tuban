@@ -80,7 +80,7 @@ class _ProfilPageBaruState extends State<ProfilPageBaru> {
       if (boleh('pintu')) _menu(Icons.qr_code_scanner, 'Scan QR Pintu Masuk',
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PetugasPage()))),
       if (boleh('loket')) _menu(Icons.confirmation_number, 'Loket Tiket', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoketPage()))),
-      if (boleh('parkir')) _menu(Icons.local_parking, 'Petugas Parkir', () => _nanti('Parkir')),
+      if (boleh('parkir')) _menu(Icons.local_parking, 'Petugas Parkir', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ParkirPage()))),
       const SizedBox(height: 12),
       OutlinedButton(
         onPressed: () async {
