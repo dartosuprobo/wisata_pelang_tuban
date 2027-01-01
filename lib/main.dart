@@ -41,17 +41,28 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: menu == 1 ? VideoPage(onBeli: () => setState(() => menu = 2)) : menu == 2 ? const TiketPage() : menu == 3 ? const ProfilPage() : BerandaPage(onBeli: () => setState(() => menu = 2)),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: menu,
-        onDestinationSelected: (i) => setState(() => menu = i),
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFD1FAE5),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home, color: hijau), label: 'Beranda'),
-          NavigationDestination(icon: Icon(Icons.play_circle_outline), selectedIcon: Icon(Icons.play_circle, color: hijau), label: 'Video'),
-          NavigationDestination(icon: Icon(Icons.confirmation_number_outlined), selectedIcon: Icon(Icons.confirmation_number, color: hijau), label: 'Tiket'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: hijau), label: 'Profil'),
-        ],
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => setState(() => menu = 2),
+        backgroundColor: hijau,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.qr_code_2, color: Colors.white, size: 28),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: BottomAppBar(
+        color: Colors.white,
+        elevation: 12,
+        notchMargin: 8,
+        shape: const CircularNotchedRectangle(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _NavItem(Icons.home_outlined, Icons.home, 'Beranda', menu == 0, () => setState(() => menu = 0)),
+            _NavItem(Icons.play_circle_outline, Icons.play_circle, 'Video', menu == 1, () => setState(() => menu = 1)),
+            const SizedBox(width: 56),
+            _NavItem(Icons.confirmation_number_outlined, Icons.confirmation_number, 'Tiket', menu == 2, () => setState(() => menu = 2)),
+            _NavItem(Icons.person_outline, Icons.person, 'Profil', menu == 3, () => setState(() => menu = 3)),
+          ],
+        ),
       ),
     );
   }
@@ -68,4 +79,58 @@ class ProfilPage extends StatelessWidget {
       Text('Masuk untuk menyimpan tiketmu', style: TextStyle(color: Colors.black54)),
     ]));
   }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData ikon; final IconData ikonAktif; final String label;
+  final bool aktif; final VoidCallback onTap;
+  const _NavItem(this.ikon, this.ikonAktif, this.label, this.aktif, this.onTap);
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(16),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(aktif ? ikonAktif : ikon, color: aktif ? hijau : Colors.grey, size: 24),
+          const SizedBox(height: 3),
+          Text(label, style: TextStyle(fontSize: 11, fontWeight: aktif ? FontWeight.w800 : FontWeight.w500, color: aktif ? hijau : Colors.grey)),
+          const SizedBox(height: 3),
+          Container(
+            width: 5, height: 5,
+            decoration: BoxDecoration(color: aktif ? kuning : Colors.transparent, shape: BoxShape.circle),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData ikon; final IconData ikonAktif; final String label;
+  final bool aktif; final VoidCallback onTap;
+  const _NavItem(this.ikon, this.ikonAktif, this.label, this.aktif, this.onTap);
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(16),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(aktif ? ikonAktif : ikon, color: aktif ? hijau : Colors.grey, size: 24),
+          const SizedBox(height: 3),
+          Text(label, style: TextStyle(fontSize: 11, fontWeight: aktif ? FontWeight.w800 : FontWeight.w500, color: aktif ? hijau : Colors.grey)),
+          const SizedBox(height: 3),
+          Container(
+            width: 5, height: 5,
+            decoration: BoxDecoration(color: aktif ? kuning : Colors.transparent, shape: BoxShape.circle),
+          ),
+        ],
+      ),
+    ),
+  );
 }
