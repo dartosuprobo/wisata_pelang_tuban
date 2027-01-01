@@ -41,6 +41,7 @@ dependencies:
   flutter_map: any
   latlong2: any
   supabase_flutter: any
+  mobile_scanner: any
 
 dev_dependencies:
   flutter_test:

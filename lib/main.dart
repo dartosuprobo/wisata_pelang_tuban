@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'beranda_page.dart';
 import 'tiket_page.dart';
 import 'video_page.dart';
+import 'petugas_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -80,11 +81,19 @@ class ProfilPage extends StatelessWidget {
   const ProfilPage({super.key});
   @override
   Widget build(BuildContext context) {
-    return const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      CircleAvatar(radius: 42, backgroundColor: Color(0xFFD1FAE5), child: Icon(Icons.person, size: 48, color: hijau)),
-      SizedBox(height: 16),
-      Text('Pengunjung Pelang', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-      Text('Masuk untuk menyimpan tiketmu', style: TextStyle(color: Colors.black54)),
+    return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      const CircleAvatar(radius: 42, backgroundColor: Color(0xFFD1FAE5), child: Icon(Icons.person, size: 48, color: hijau)),
+      const SizedBox(height: 16),
+      const Text('Pengunjung Pelang', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+      const Text('Masuk untuk menyimpan tiketmu', style: TextStyle(color: Colors.black54)),
+      const SizedBox(height: 28),
+      OutlinedButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PetugasPage())),
+        icon: const Icon(Icons.qr_code_scanner, color: hijau),
+        label: const Text('Mode Petugas', style: TextStyle(color: hijau, fontWeight: FontWeight.w800)),
+        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+      ),
     ]));
   }
 }

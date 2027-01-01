@@ -57,3 +57,5 @@ insert into destinasi (nama, keterangan, rating, urutan) values
 
 grant select on destinasi, ulasan, pemesanan to anon, authenticated;
 grant insert on ulasan, pemesanan to anon, authenticated;
+grant update on pemesanan to anon, authenticated;
+create policy "pemesanan diupdate petugas" on pemesanan for update using (true) with check (true);
