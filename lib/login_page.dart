@@ -35,6 +35,27 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  Future<void> _lupa() async {
+    if (email.text.trim().isEmpty) {
+      setState(() { pesanBaik = false; pesan = 'Isi emailmu dulu di atas, lalu tekan Lupa password lagi'; });
+      return;
+    }
+    setState(() { sibuk = true; pesan = null; });
+    try {
+      await Supabase.instance.client.auth
+          .resetPasswordForEmail(email.text.trim());
+      setState(() {
+        pesanBaik = true;
+        pesan = 'Tautan buat password baru sudah dikirim ke ${email.text.trim()}. '
+            'Buka emailnya dan ketuk tautannya ya. Tidak ketemu? Cek folder Spam atau Promosi.';
+      });
+    } catch (e) {
+      setState(() { pesanBaik = false; pesan = 'Gagal mengirim: $e'; });
+    } finally {
+      if (mounted) setState(() => sibuk = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,7 +65,10 @@ class _LoginPageState extends State<LoginPage> {
         const Icon(Icons.park, size: 72, color: _hijau),
         const SizedBox(height: 24),
         TextField(controller: email, keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder())),
+            decoration: InputDecoration(
+              labelText: 'Email', border: const OutlineInputBorder(),
+              helperText: daftar ? 'Pakai email aktif, untuk kirim tiket dan reset password' : null,
+            )),
         const SizedBox(height: 16),
         TextField(controller: sandi, obscureText: true,
             decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder())),
@@ -61,6 +85,12 @@ class _LoginPageState extends State<LoginPage> {
           child: Text(sibuk ? 'Memproses...' : (daftar ? 'Daftar' : 'Masuk'),
               style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
         ),
+        if (!daftar)
+          TextButton(
+            onPressed: sibuk ? null : _lupa,
+            child: const Text('Lupa password?',
+                style: TextStyle(color: _hijau, fontWeight: FontWeight.w800)),
+          ),
         TextButton(
           onPressed: () => setState(() => daftar = !daftar),
           child: Text(daftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar',
