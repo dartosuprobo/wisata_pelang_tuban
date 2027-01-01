@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const hijauB = Color(0xFF047857);
 const kuningB = Color(0xFFF59E0B);
@@ -183,6 +184,65 @@ class BerandaPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
+
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: Text('Fasilitas', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          ),
+          const SizedBox(height: 14),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: Wrap(spacing: 10, runSpacing: 10, children: [
+              _Fasilitas(Icons.local_parking, 'Parkir Luas'),
+              _Fasilitas(Icons.mosque, 'Musholla'),
+              _Fasilitas(Icons.wc, 'Toilet'),
+              _Fasilitas(Icons.deck, 'Gazebo'),
+              _Fasilitas(Icons.storefront, 'Warung Kuliner'),
+              _Fasilitas(Icons.photo_camera, 'Spot Foto'),
+              _Fasilitas(Icons.child_care, 'Kolam Anak'),
+              _Fasilitas(Icons.wifi, 'WiFi'),
+            ]),
+          ),
+          const SizedBox(height: 28),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: Text('Info Kunjungan', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(22)),
+            child: const Column(children: [
+              _InfoBaris(Icons.schedule, 'Jam Buka', 'Setiap hari 08.00 - 17.00'),
+              _InfoBaris(Icons.confirmation_number, 'Tiket Masuk', 'Rp5.000 / orang'),
+              _InfoBaris(Icons.two_wheeler, 'Parkir Motor', 'Rp2.000'),
+              _InfoBaris(Icons.directions_car, 'Parkir Mobil', 'Rp5.000'),
+              _InfoBaris(Icons.location_on, 'Alamat', 'Desa Pelang, Kec. Rengel, Kab. Tuban'),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse('https://www.google.com/maps/search/?api=1&query=Wisata+Pelang+Rengel+Tuban'),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.directions, size: 20),
+                label: const Text('Petunjuk Arah ke Pelang'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: hijauB, foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 28),
         ],
       ),
     );
@@ -257,5 +317,39 @@ class _Destinasi extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+class _Fasilitas extends StatelessWidget {
+  final IconData ikon; final String label;
+  const _Fasilitas(this.ikon, this.label);
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    decoration: BoxDecoration(
+      color: Colors.white, borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: const Color(0xFFE5E7EB)),
+    ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(ikon, color: hijauB, size: 18),
+      const SizedBox(width: 8),
+      Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+    ]),
+  );
+}
+
+class _InfoBaris extends StatelessWidget {
+  final IconData ikon; final String label; final String nilai;
+  const _InfoBaris(this.ikon, this.label, this.nilai);
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(children: [
+      Icon(ikon, color: hijauB, size: 20),
+      const SizedBox(width: 12),
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+      const Spacer(),
+      Flexible(child: Text(nilai, textAlign: TextAlign.right, style: const TextStyle(color: Colors.black54, fontSize: 13))),
+    ]),
   );
 }
