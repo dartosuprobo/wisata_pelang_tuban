@@ -56,7 +56,7 @@ class _LoketPageState extends State<LoketPage> {
         'tanggal_kunjungan': hariIni,
         'jumlah': jumlah,
         'total': total,
-        'status': 'aktif',
+        'status': 'lunas',
         'sumber': 'loket',
         'petugas_id': db.auth.currentUser!.id,
       });
