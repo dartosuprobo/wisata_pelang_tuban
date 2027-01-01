@@ -19,8 +19,8 @@ class BerandaPage extends StatelessWidget {
             children: [
               SizedBox(
                 height: 500, width: double.infinity,
-                child: Image.network(
-                  'https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=1200',
+                child: Image.asset(
+                  'assets/hero.jpg',
                   fit: BoxFit.cover,
                 ),
               ),
@@ -176,9 +176,9 @@ class BerandaPage extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               children: const [
-                _Destinasi('https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=800', 'Sumber Pelang', 'Mata air jernih', '4.9'),
-                _Destinasi('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800', 'Hutan Asri', 'Pepohonan rindang', '4.8'),
-                _Destinasi('https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800', 'Danau Senja', 'Pemandangan sore', '4.9'),
+                _Destinasi('assets/hero.jpg', 'Kolam Koi', 'Ribuan ikan warna-warni', '4.9'),
+                _Destinasi('assets/perahu.jpg', 'Perahu Kanal', 'Menyusuri pohon sagu', '4.8'),
+                _Destinasi('assets/kuliner.jpg', 'Kuliner Sagu', 'Ikan bakar khas Pelang', '4.9'),
               ],
             ),
           ),
@@ -236,7 +236,7 @@ class _Destinasi extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-          child: Image.network(foto, height: 130, width: 210, fit: BoxFit.cover),
+          child: Image.asset(foto, height: 130, width: 210, fit: BoxFit.cover),
         ),
         Padding(
           padding: const EdgeInsets.all(14),
