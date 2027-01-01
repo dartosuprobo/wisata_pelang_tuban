@@ -107,30 +107,3 @@ class _NavItem extends StatelessWidget {
     ),
   );
 }
-
-class _NavItem extends StatelessWidget {
-  final IconData ikon; final IconData ikonAktif; final String label;
-  final bool aktif; final VoidCallback onTap;
-  const _NavItem(this.ikon, this.ikonAktif, this.label, this.aktif, this.onTap);
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(16),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(aktif ? ikonAktif : ikon, color: aktif ? hijau : Colors.grey, size: 24),
-          const SizedBox(height: 3),
-          Text(label, style: TextStyle(fontSize: 11, fontWeight: aktif ? FontWeight.w800 : FontWeight.w500, color: aktif ? hijau : Colors.grey)),
-          const SizedBox(height: 3),
-          Container(
-            width: 5, height: 5,
-            decoration: BoxDecoration(color: aktif ? kuning : Colors.transparent, shape: BoxShape.circle),
-          ),
-        ],
-      ),
-    ),
-  );
-}
