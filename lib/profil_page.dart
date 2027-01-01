@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'login_page.dart';
 import 'petugas_page.dart';
 import 'admin_page.dart';
+import 'loket_page.dart';
 
 const _hijau = Color(0xFF047857);
 
