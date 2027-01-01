@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -78,7 +79,7 @@ class _LoketPageState extends State<LoketPage> {
     }
   }
 
-  Future<List<int>> _buatPdf() async {
+  Future<Uint8List> _buatPdf() async {
     final doc = pw.Document();
     doc.addPage(pw.Page(
       pageFormat: PdfPageFormat.roll80,
