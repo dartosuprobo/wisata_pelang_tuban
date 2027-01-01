@@ -42,6 +42,8 @@ dependencies:
   latlong2: any
   supabase_flutter: any
   mobile_scanner: any
+  pdf: any
+  printing: any
 
 dev_dependencies:
   flutter_test:

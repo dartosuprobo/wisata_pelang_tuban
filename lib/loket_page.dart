@@ -2,6 +2,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 const _hijau = Color(0xFF047857);
 const _kuning = Color(0xFFF59E0B);
@@ -19,6 +22,9 @@ class _LoketPageState extends State<LoketPage> {
   bool memproses = false;
   String? kodeTerakhir;
   int jumlahTerakhir = 0;
+  int totalTerakhir = 0;
+  String namaTerakhir = '';
+  String tanggalTerakhir = '';
   int transaksiHariIni = 0;
   int omzetHariIni = 0;
   final namaCtrl = TextEditingController();
@@ -60,7 +66,9 @@ class _LoketPageState extends State<LoketPage> {
         'sumber': 'loket',
         'petugas_id': db.auth.currentUser!.id,
       });
-      setState(() { kodeTerakhir = kode; jumlahTerakhir = jumlah; });
+      setState(() { kodeTerakhir = kode; jumlahTerakhir = jumlah;
+        totalTerakhir = total; tanggalTerakhir = hariIni;
+        namaTerakhir = namaCtrl.text.trim().isEmpty ? 'Pengunjung Loket' : namaCtrl.text.trim(); });
       _muatRingkasan();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context)
@@ -68,6 +76,40 @@ class _LoketPageState extends State<LoketPage> {
     } finally {
       if (mounted) setState(() => memproses = false);
     }
+  }
+
+  Future<List<int>> _buatPdf() async {
+    final doc = pw.Document();
+    doc.addPage(pw.Page(
+      pageFormat: PdfPageFormat.roll80,
+      build: (_) => pw.Column(mainAxisSize: pw.MainAxisSize.min, children: [
+        pw.Text('WISATA PELANG', style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+        pw.Text('Tuban', style: const pw.TextStyle(fontSize: 10)),
+        pw.SizedBox(height: 8),
+        pw.BarcodeWidget(barcode: pw.Barcode.qrCode(),
+            data: 'WISATA-PELANG|$kodeTerakhir|$tanggalTerakhir|$jumlahTerakhir',
+            width: 130, height: 130),
+        pw.SizedBox(height: 6),
+        pw.Text(kodeTerakhir!, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+        pw.Divider(),
+        pw.Text('Nama: $namaTerakhir'),
+        pw.Text('Tanggal: $tanggalTerakhir'),
+        pw.Text('Jumlah: $jumlahTerakhir orang'),
+        pw.Text('Total: ${rupiah(totalTerakhir)}',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        pw.SizedBox(height: 6),
+        pw.Text('Tunjukkan QR ini di pintu masuk', style: const pw.TextStyle(fontSize: 9)),
+      ]),
+    ));
+    return doc.save();
+  }
+
+  Future<void> _cetak() =>
+      Printing.layoutPdf(onLayout: (_) => _buatPdf(), name: 'tiket-$kodeTerakhir');
+
+  Future<void> _simpanPdf() async {
+    await Printing.sharePdf(
+        bytes: await _buatPdf(), filename: 'tiket-$kodeTerakhir.pdf');
   }
 
   void _transaksiBaru() => setState(() {
@@ -105,6 +147,27 @@ class _LoketPageState extends State<LoketPage> {
           Text(kodeTerakhir!, textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
           const SizedBox(height: 18),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(
+              onPressed: _cetak,
+              icon: const Icon(Icons.print),
+              label: const Text('Cetak', style: TextStyle(fontWeight: FontWeight.w900)),
+              style: OutlinedButton.styleFrom(foregroundColor: _hijau,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+            )),
+            const SizedBox(width: 12),
+            Expanded(child: FilledButton.icon(
+              onPressed: _simpanPdf,
+              icon: const Icon(Icons.picture_as_pdf),
+              label: const Text('Simpan PDF', style: TextStyle(fontWeight: FontWeight.w900)),
+              style: FilledButton.styleFrom(backgroundColor: _kuning,
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+            )),
+          ]),
+          const SizedBox(height: 12),
           FilledButton(
             onPressed: _transaksiBaru,
             style: FilledButton.styleFrom(backgroundColor: _hijau,
