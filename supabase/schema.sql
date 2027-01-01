@@ -54,3 +54,6 @@ insert into destinasi (nama, keterangan, rating, urutan) values
 ('Kolam Koi','Ribuan ikan warna-warni',4.9,1),
 ('Perahu Kanal','Menyusuri pohon sagu',4.8,2),
 ('Kuliner Sagu','Ikan bakar khas Pelang',4.9,3);
+
+grant select on destinasi, ulasan, pemesanan to anon, authenticated;
+grant insert on ulasan, pemesanan to anon, authenticated;
