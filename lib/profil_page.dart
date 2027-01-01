@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'login_page.dart';
 import 'petugas_page.dart';
+import 'admin_page.dart';
 
 const _hijau = Color(0xFF047857);
 
@@ -71,6 +72,9 @@ class _ProfilPageBaruState extends State<ProfilPageBaru> {
           child: Wrap(alignment: WrapAlignment.center, spacing: 8,
             children: izin.map((i) => Chip(label: Text('Petugas $i'))).toList())),
       const SizedBox(height: 28),
+      if (role == 'admin' || role == 'superadmin')
+        _menu(Icons.admin_panel_settings, 'Admin: Pengguna & Izin',
+            () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminPage()))),
       if (boleh('pintu')) _menu(Icons.qr_code_scanner, 'Scan QR Pintu Masuk',
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PetugasPage()))),
       if (boleh('loket')) _menu(Icons.confirmation_number, 'Loket Tiket', () => _nanti('Loket')),
