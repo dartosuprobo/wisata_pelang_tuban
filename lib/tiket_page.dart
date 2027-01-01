@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'dart:math';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _hijau = Color(0xFF047857);
 const _hijauGelap = Color(0xFF064E3B);
@@ -15,6 +17,10 @@ class _TiketPageState extends State<TiketPage> {
   DateTime tanggal = DateTime.now();
   int jumlah = 2;
   bool terbeli = false;
+  bool memproses = false;
+  String? kode;
+  final namaCtrl = TextEditingController();
+  final waCtrl = TextEditingController();
   static const harga = 5000;
 
   String get tgl =>
@@ -78,6 +84,14 @@ class _TiketPageState extends State<TiketPage> {
         ])),
         const SizedBox(height: 12),
         _kartu(child: Column(children: [
+          TextField(controller: namaCtrl, textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Nama Pemesan', prefixIcon: Icon(Icons.person, color: _hijau), border: OutlineInputBorder())),
+          const SizedBox(height: 12),
+          TextField(controller: waCtrl, keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(labelText: 'Nomor WhatsApp', prefixIcon: Icon(Icons.chat, color: _hijau), border: OutlineInputBorder())),
+        ])),
+        const SizedBox(height: 12),
+        _kartu(child: Column(children: [
           _baris('Tiket x $jumlah', rupiah(total)),
           const Divider(height: 24),
           Row(children: [
@@ -87,13 +101,35 @@ class _TiketPageState extends State<TiketPage> {
         ])),
         const SizedBox(height: 18),
         FilledButton(
-          onPressed: () => setState(() => terbeli = true),
+          onPressed: memproses ? null : () async {
+            if (namaCtrl.text.trim().isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Isi nama pemesan dulu')));
+              return;
+            }
+            setState(() => memproses = true);
+            final kodeBaru = 'WP-${100000 + Random().nextInt(900000)}';
+            try {
+              await Supabase.instance.client.from('pemesanan').insert({
+                'kode': kodeBaru,
+                'nama_pemesan': namaCtrl.text.trim(),
+                'no_wa': waCtrl.text.trim(),
+                'tanggal_kunjungan': tanggal.toIso8601String().substring(0, 10),
+                'jumlah': jumlah,
+                'total': total,
+              });
+              setState(() { kode = kodeBaru; terbeli = true; });
+            } catch (e) {
+              if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal memesan: $e')));
+            } finally {
+              if (mounted) setState(() => memproses = false);
+            }
+          },
           style: FilledButton.styleFrom(
             backgroundColor: _kuning, foregroundColor: Colors.black,
             padding: const EdgeInsets.symmetric(vertical: 18),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           ),
-          child: Text('Pesan Tiket  •  ${rupiah(total)}',
+          child: Text(memproses ? 'Memproses...' : 'Pesan Tiket  •  ${rupiah(total)}',
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         ),
         if (terbeli) ...[
@@ -104,7 +140,9 @@ class _TiketPageState extends State<TiketPage> {
             const Text('Tiket Berhasil Dipesan', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
             Text('$jumlah orang  •  $tgl  •  ${rupiah(total)}', style: const TextStyle(color: Colors.black54)),
             const SizedBox(height: 16),
-            QrImageView(data: 'WISATA-PELANG|$tgl|$jumlah|$total', size: 190),
+            QrImageView(data: 'WISATA-PELANG|${kode ?? ''}|$tgl|$jumlah|$total', size: 190),
+            const SizedBox(height: 8),
+            Text(kode ?? '', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2)),
             const SizedBox(height: 10),
             const Text('Tunjukkan QR ini di pintu masuk', style: TextStyle(color: Colors.black54)),
           ])),
