@@ -2,8 +2,16 @@ import 'package:flutter/material.dart';
 import 'beranda_page.dart';
 import 'tiket_page.dart';
 import 'video_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() => runApp(const WisataPelangApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(
+    url: 'https://askbjgecietoaxbsjiyq.supabase.co',
+    anonKey: 'sb_publishable_l0uPu-SMsn3Q-j4ZRM670A_ocZFh6TT',
+  );
+  runApp(const WisataPelangApp());
+}
 
 const hijau = Color(0xFF047857);
 const hijauGelap = Color(0xFF064E3B);

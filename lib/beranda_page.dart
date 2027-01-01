@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+final _destinasiFuture = Supabase.instance.client.from('destinasi').select().order('urutan');
 
 const hijauB = Color(0xFF047857);
 const kuningB = Color(0xFFF59E0B);
@@ -175,14 +178,30 @@ class BerandaPage extends StatelessWidget {
           const SizedBox(height: 16),
           SizedBox(
             height: 230,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: const [
-                _Destinasi('assets/hero.jpg', 'Kolam Koi', 'Ribuan ikan warna-warni', '4.9'),
-                _Destinasi('assets/perahu.jpg', 'Perahu Kanal', 'Menyusuri pohon sagu', '4.8'),
-                _Destinasi('assets/kuliner.jpg', 'Kuliner Sagu', 'Ikan bakar khas Pelang', '4.9'),
-              ],
+            child: FutureBuilder<List<dynamic>>(
+              future: _destinasiFuture,
+              builder: (context, snap) {
+                if (snap.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator(color: hijauB));
+                }
+                if (snap.hasError || !snap.hasData || snap.data!.isEmpty) {
+                  return const Center(child: Text('Gagal memuat destinasi', style: TextStyle(color: Colors.grey)));
+                }
+                return ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  children: [
+                    for (final d in snap.data!)
+                      _Destinasi(
+                        d['nama'].toString().contains('Koi') ? 'assets/hero.jpg'
+                          : d['nama'].toString().contains('Perahu') ? 'assets/perahu.jpg' : 'assets/kuliner.jpg',
+                        d['nama'].toString(),
+                        (d['keterangan'] ?? '').toString(),
+                        d['rating'].toString(),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
           const SizedBox(height: 28),
