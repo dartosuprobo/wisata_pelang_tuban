@@ -15,6 +15,7 @@ class _LoginPageState extends State<LoginPage> {
   bool daftar = false;
   bool sibuk = false;
   String? pesan;
+  bool pesanBaik = false;
 
   Future<void> _kirim() async {
     setState(() { sibuk = true; pesan = null; });
