@@ -106,7 +106,7 @@ class BerandaPage extends StatelessWidget {
                 left: 0, right: 0, bottom: -42,
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 20),
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
@@ -192,7 +192,7 @@ class BerandaPage extends StatelessWidget {
           const SizedBox(height: 14),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Wrap(spacing: 10, runSpacing: 10, children: [
+            child: GridView.count(crossAxisCount: 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 14, childAspectRatio: 0.82, children: [
               _Fasilitas(Icons.local_parking, 'Parkir Luas'),
               _Fasilitas(Icons.mosque, 'Musholla'),
               _Fasilitas(Icons.wc, 'Toilet'),
@@ -211,8 +211,8 @@ class BerandaPage extends StatelessWidget {
           const SizedBox(height: 14),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 20),
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(22)),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 18, offset: const Offset(0, 8))]),
             child: const Column(children: [
               _InfoBaris(Icons.schedule, 'Jam Buka', 'Setiap hari 08.00 - 17.00'),
               _InfoBaris(Icons.confirmation_number, 'Tiket Masuk', 'Rp5.000 / orang'),
@@ -324,32 +324,36 @@ class _Fasilitas extends StatelessWidget {
   final IconData ikon; final String label;
   const _Fasilitas(this.ikon, this.label);
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    decoration: BoxDecoration(
-      color: Colors.white, borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: const Color(0xFFE5E7EB)),
+  Widget build(BuildContext context) => Column(children: [
+    Container(
+      padding: const EdgeInsets.all(14),
+      decoration: const BoxDecoration(color: Color(0xFFECFDF5), shape: BoxShape.circle),
+      child: Icon(ikon, color: hijauB, size: 24),
     ),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(ikon, color: hijauB, size: 18),
-      const SizedBox(width: 8),
-      Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-    ]),
-  );
+    const SizedBox(height: 7),
+    Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1.15)),
+  ]);
 }
 
 class _InfoBaris extends StatelessWidget {
   final IconData ikon; final String label; final String nilai;
   const _InfoBaris(this.ikon, this.label, this.nilai);
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF1F5F9)))),
     child: Row(children: [
-      Icon(ikon, color: hijauB, size: 20),
-      const SizedBox(width: 12),
-      Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-      const Spacer(),
-      Flexible(child: Text(nilai, textAlign: TextAlign.right, style: const TextStyle(color: Colors.black54, fontSize: 13))),
+      Container(
+        padding: const EdgeInsets.all(9),
+        decoration: const BoxDecoration(color: Color(0xFFECFDF5), shape: BoxShape.circle),
+        child: Icon(ikon, color: hijauB, size: 18),
+      ),
+      const SizedBox(width: 14),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 2),
+        Text(nilai, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+      ])),
     ]),
   );
 }
