@@ -52,24 +52,30 @@ class _LoketPageState extends State<LoketPage> {
     });
   }
 
+  List<String> kodeList = [];
+
   Future<void> _jual() async {
     setState(() => memproses = true);
     final db = Supabase.instance.client;
     try {
-      final kode = await buatKodeTiket();
-      await db.from('pemesanan').insert({
+      final codes = <String>[];
+      for (var i = 0; i < jumlah; i++) {
+        final kode = await buatKodeTiket();
+        codes.add(kode);
+        await db.from('pemesanan').insert({
         'kode': kode,
         'nama_pemesan': namaCtrl.text.trim().isEmpty ? 'Pengunjung Loket' : namaCtrl.text.trim(),
         'no_wa': '',
         'tanggal_kunjungan': hariIni,
-        'jumlah': jumlah,
-        'total': total,
+        'jumlah': 1,
+        'total': total ~/ jumlah,
         'status': 'lunas',
         'sumber': 'loket',
         'petugas_id': db.auth.currentUser!.id,
-      });
-      setState(() { kodeTerakhir = kode; jumlahTerakhir = jumlah;
-        totalTerakhir = total; tanggalTerakhir = hariIni;
+        });
+      }
+      setState(() { kodeList = codes; kodeTerakhir = codes.first; jumlahTerakhir = jumlah;
+        totalTerakhir = total ~/ jumlah; tanggalTerakhir = hariIni;
         namaTerakhir = namaCtrl.text.trim().isEmpty ? 'Pengunjung Loket' : namaCtrl.text.trim(); });
       _muatRingkasan();
     } catch (e) {
@@ -88,17 +94,16 @@ class _LoketPageState extends State<LoketPage> {
       build: (_) => pw.Column(mainAxisSize: pw.MainAxisSize.min, children: [
         pw.Text('WISATA PELANG', style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
         pw.Text('Tuban', style: const pw.TextStyle(fontSize: 10)),
-        pw.Text('Tiket $i dari $jumlahTerakhir', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 8),
         pw.BarcodeWidget(barcode: pw.Barcode.qrCode(),
-            data: 'WISATA-PELANG|$kodeTerakhir|$tanggalTerakhir|$jumlahTerakhir|$i',
+            data: 'WISATA-PELANG|${kodeList[i - 1]}|$tanggalTerakhir|1',
             width: 130, height: 130),
         pw.SizedBox(height: 6),
-        pw.Text(kodeTerakhir!, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+        pw.Text(kodeList[i - 1], style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
         pw.Divider(),
         pw.Text('Nama: $namaTerakhir'),
         pw.Text('Tanggal: $tanggalTerakhir'),
-        pw.Text('Jumlah: $jumlahTerakhir orang'),
+        pw.Text('Jumlah: 1 orang'),
         pw.Text('Total: ${rupiah(totalTerakhir)}',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 6),

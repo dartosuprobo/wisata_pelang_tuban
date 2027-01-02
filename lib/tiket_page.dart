@@ -103,6 +103,10 @@ class _TiketPageState extends State<TiketPage> {
         const SizedBox(height: 18),
         FilledButton(
           onPressed: memproses ? null : () async {
+            if (Supabase.instance.client.auth.currentUser == null) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Login dulu di menu Profil untuk memesan tiket')));
+              return;
+            }
             if (namaCtrl.text.trim().isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Isi nama pemesan dulu')));
               return;
@@ -119,6 +123,7 @@ class _TiketPageState extends State<TiketPage> {
                 'total': total,
                 'status': 'menunggu',
                 'sumber': 'online',
+                'pemesan_id': Supabase.instance.client.auth.currentUser!.id,
               });
               setState(() { kode = kodeBaru; terbeli = true; });
             } catch (e) {
