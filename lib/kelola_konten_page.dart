@@ -35,7 +35,7 @@ class _S extends State<KelolaKontenPage> {
   }
   Future<void> _form(String tabel, List<List<String>> kolom,
       [Map<String, dynamic>? awal]) async {
-    final ctrl = {for (final k in kolom)
+    final ctrl = <String, TextEditingController>{for (final k in kolom)
       k[0]: TextEditingController(text: awal?[k[0]]?.toString() ?? '')};
     final ok = await showDialog<bool>(context: context, builder: (_) =>
       AlertDialog(
