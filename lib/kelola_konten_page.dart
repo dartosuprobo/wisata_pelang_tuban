@@ -65,10 +65,18 @@ class _S extends State<KelolaKontenPage> {
           : k[0] == 'urutan' ? int.tryParse(v) ?? 0 : v;
     }
     final db = Supabase.instance.client;
-    if (awal == null) {
-      await db.from(tabel).insert(data);
-    } else {
-      await db.from(tabel).update(data).eq('id', awal['id']);
+    try {
+      if (awal == null) {
+        await db.from(tabel).insert(data);
+      } else {
+        await db.from(tabel).update(data).eq('id', awal['id']);
+      }
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tersimpan')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal: $e'),
+              duration: const Duration(seconds: 8)));
     }
     _muat();
   }
