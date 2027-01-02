@@ -63,7 +63,7 @@ class _LoginPageState extends State<LoginPage> {
       appBar: AppBar(title: Text(daftar ? 'Daftar Akun' : 'Masuk'),
           backgroundColor: _hijau, foregroundColor: Colors.white),
       body: ListView(padding: const EdgeInsets.all(24), children: [
-        const Icon(Icons.park, size: 72, color: _hijau),
+        Center(child: ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/ikon.png', width: 110, height: 110))),
         const SizedBox(height: 24),
         TextField(controller: email, keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(

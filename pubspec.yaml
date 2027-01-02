@@ -69,6 +69,7 @@ flutter:
   assets:
     - assets/images/hero_pelang.jpg
     - assets/hero.jpg
+    - assets/ikon.png
     - assets/perahu.jpg
     - assets/kuliner.jpg
 

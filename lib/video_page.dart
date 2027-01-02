@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _hijau = Color(0xFF047857);
 const _kuning = Color(0xFFF59E0B);
@@ -12,7 +13,7 @@ class VideoPage extends StatefulWidget {
 }
 
 class _VideoPageState extends State<VideoPage> {
-  final data = const [
+  List<List<String>> data = [
     ['Sungai Ikan Warna-Warni', 'Ribuan ikan di air sejernih kaca, cuma di Pelang Tuban',
      'https://videos.pexels.com/video-files/10496570/10496570-hd_1920_1080_25fps.mp4', '12,4 rb', '318'],
     ['Sejuknya Kebun Sagu', 'Teduh, asri, cocok buat healing bareng keluarga',
@@ -21,13 +22,34 @@ class _VideoPageState extends State<VideoPage> {
      'https://videos.pexels.com/video-files/6512893/6512893-hd_1920_1080_30fps.mp4', '21 rb', '512'],
   ];
 
-  late final List<VideoPlayerController> controllers;
+  List<VideoPlayerController> controllers = [];
   final Set<int> disukai = {};
   int aktif = 0;
 
   @override
   void initState() {
     super.initState();
+    _siapkan();
+    _muatVideo();
+  }
+
+  Future<void> _muatVideo() async {
+    try {
+      final rows = await Supabase.instance.client
+          .from('video').select().order('urutan');
+      if (rows.isEmpty || !mounted) return;
+      for (final c in controllers) { c.dispose(); }
+      setState(() {
+        data = rows.map((r) => [r['judul'].toString(),
+            (r['keterangan'] ?? '').toString(), r['url'].toString(),
+            '', '']).toList();
+        aktif = 0;
+      });
+      _siapkan();
+    } catch (_) {}
+  }
+
+  void _siapkan() {
     controllers = data.map((d) {
       final c = VideoPlayerController.networkUrl(Uri.parse(d[2]));
       c.initialize().then((_) {
