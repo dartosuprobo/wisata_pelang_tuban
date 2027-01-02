@@ -24,12 +24,10 @@ class BerandaPage extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              SizedBox(
-                height: 542, width: double.infinity,
-                child: Image.asset(
-                  'assets/hero.jpg',
-                  fit: BoxFit.cover,
-                ),
+              const SizedBox(height: 542, width: double.infinity),
+              Positioned(
+                top: 0, left: 0, right: 0, height: 500,
+                child: Image.asset('assets/hero.jpg', fit: BoxFit.cover),
               ),
               Container(
                 height: 500,
