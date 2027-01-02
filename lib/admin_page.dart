@@ -25,6 +25,7 @@ class AdminPage extends StatefulWidget {
 class _AdminPageState extends State<AdminPage> {
   List<Map<String, dynamic>> orang = [];
   List<Map<String, dynamic>> transaksi = [];
+  List<Map<String, dynamic>> parkir = [];
   Map<String, Set<String>> izinOrang = {};
   String roleSaya = '';
   String filterStatus = 'semua';
@@ -50,6 +51,9 @@ class _AdminPageState extends State<AdminPage> {
     final trx = await db.from('pemesanan').select()
         .gte('tanggal_kunjungan', sejak)
         .order('created_at', ascending: false).limit(1000);
+    final prk = await db.from('parkir').select()
+        .gte('waktu_masuk', sejak)
+        .order('waktu_masuk', ascending: false).limit(1000);
     final peta = <String, Set<String>>{};
     for (final i in semuaIzin) {
       peta.putIfAbsent(i['user_id'].toString(), () => {})
@@ -60,6 +64,7 @@ class _AdminPageState extends State<AdminPage> {
       roleSaya = profilSaya['role'].toString();
       orang = List<Map<String, dynamic>>.from(daftar);
       transaksi = List<Map<String, dynamic>>.from(trx);
+      parkir = List<Map<String, dynamic>>.from(prk);
       izinOrang = peta;
       memuat = false;
     });
@@ -168,6 +173,13 @@ class _AdminPageState extends State<AdminPage> {
     final loket = hari.where((t) => t['sumber'] == 'loket' && _lunas(t))
         .fold(0, (a, t) => a + _total(t));
     final bulan = transaksi.where(_lunas).fold(0, (a, t) => a + _total(t));
+    final parkirHari = parkir.where((t) =>
+        t['waktu_masuk'].toString().substring(0, 10) == hariIni).toList();
+    final parkirRp = parkirHari.fold(0,
+        (a, t) => a + ((t['tarif'] as num?)?.toInt() ?? 0));
+    final diDalam = parkir.where((t) => t['status'] == 'masuk').length;
+    final parkirBulan = parkir.fold(0,
+        (a, t) => a + ((t['tarif'] as num?)?.toInt() ?? 0));
     return RefreshIndicator(
       onRefresh: _muat,
       child: ListView(padding: const EdgeInsets.all(14), children: [
@@ -188,7 +200,15 @@ class _AdminPageState extends State<AdminPage> {
                 Icons.phone_android, _hijau),
             _kartuStat('Loket hari ini', rupiah(loket),
                 Icons.storefront, _hijau),
-            _kartuStat('Pendapatan 30 hari', rupiah(bulan),
+            _kartuStat('Parkir hari ini', rupiah(parkirRp),
+                Icons.local_parking, _hijau),
+            _kartuStat('Kendaraan hari ini', '${parkirHari.length}',
+                Icons.directions_car, _hijau),
+            _kartuStat('Masih di dalam', '$diDalam kendaraan',
+                Icons.login, _kuning),
+            _kartuStat('Parkir 30 hari', rupiah(parkirBulan),
+                Icons.local_parking, _hijau),
+            _kartuStat('Pendapatan tiket 30 hari', rupiah(bulan),
                 Icons.calendar_month, _hijau),
             _kartuStat('Total pengguna', '${orang.length} akun',
                 Icons.people, _hijau),
@@ -213,6 +233,12 @@ class _AdminPageState extends State<AdminPage> {
       b.writeln('${t['kode']},${t['nama_pemesan']},'
           '${t['tanggal_kunjungan']},${t['jumlah']},${t['total']},'
           '${t['status']},${t['sumber']}');
+    }
+    b.writeln('\nPARKIR');
+    b.writeln('kode,jenis,plat,tarif,status,waktu_masuk');
+    for (final t in parkir) {
+      b.writeln('${t['kode']},${t['jenis']},${t['plat'] ?? ''},'
+          '${t['tarif']},${t['status']},${t['waktu_masuk']}');
     }
     await Clipboard.setData(ClipboardData(text: b.toString()));
     if (mounted) {
@@ -264,7 +290,40 @@ class _AdminPageState extends State<AdminPage> {
                 style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         const SizedBox(height: 16),
-        const Text('Transaksi Terbaru',
+        const Text('Parkir per Jenis (30 hari)',
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+        const SizedBox(height: 8),
+        for (final j in ['motor', 'mobil', 'bus'])
+          ListTile(
+            dense: true,
+            leading: Icon(
+                j == 'motor' ? Icons.two_wheeler
+                    : j == 'mobil' ? Icons.directions_car
+                    : Icons.directions_bus,
+                color: _hijau),
+            title: Text('$j  •  '
+                '${parkir.where((t) => t['jenis'] == j).length} kendaraan'),
+            trailing: Text(rupiah(parkir
+                .where((t) => t['jenis'] == j)
+                .fold(0, (a, t) => a + ((t['tarif'] as num?)?.toInt() ?? 0))),
+                style: const TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        const SizedBox(height: 8),
+        for (final t in parkir.take(20))
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              title: Text('${t['kode']}  •  ${t['jenis']}'
+                  '${t['plat'] == null ? '' : '  •  ${t['plat']}'}',
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('${t['waktu_masuk'].toString().substring(0, 16)}'
+                  '  •  ${t['status']}  •  ${_email(t['petugas_id']?.toString())}'),
+              trailing: Text(rupiah((t['tarif'] as num?)?.toInt() ?? 0),
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ),
+        const SizedBox(height: 16),
+        const Text('Transaksi Tiket Terbaru',
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
         const SizedBox(height: 8),
         for (final t in tampil.take(50))

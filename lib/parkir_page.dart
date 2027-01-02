@@ -211,7 +211,7 @@ class _ParkirPageState extends State<ParkirPage> {
             ChoiceChip(label: const Text('Uang pas'),
                 selected: uang == tarif,
                 onSelected: (_) => setState(() => uang = tarif)),
-            for (final nominal in [5000, 10000, 20000, 50000])
+            for (final nominal in [2000, 5000, 10000, 20000, 50000, 100000])
               if (nominal > tarif)
                 ChoiceChip(label: Text(rupiah(nominal)),
                     selected: uang == nominal,
