@@ -6,6 +6,7 @@ import 'admin_page.dart';
 import 'loket_page.dart';
 import 'parkir_page.dart';
 import 'tiket_saya_page.dart';
+import 'kelola_konten_page.dart';
 
 const _hijau = Color(0xFF047857);
 
@@ -81,6 +82,10 @@ class _ProfilPageBaruState extends State<ProfilPageBaru> {
       if (role == 'admin' || role == 'superadmin')
         _menu(Icons.admin_panel_settings, 'Admin: Pengguna & Izin',
             () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminPage()))),
+      if (role == 'admin' || role == 'superadmin')
+        _menu(Icons.edit_note, 'Kelola Konten (Destinasi & Video)',
+            () => Navigator.push(context, MaterialPageRoute(
+                builder: (_) => const KelolaKontenPage()))),
       if (boleh('pintu')) _menu(Icons.qr_code_scanner, 'Scan QR Pintu Masuk',
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PetugasPage()))),
       if (boleh('loket')) _menu(Icons.confirmation_number, 'Loket Tiket', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoketPage()))),
