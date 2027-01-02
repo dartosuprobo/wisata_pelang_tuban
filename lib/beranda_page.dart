@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'destinasi_page.dart';
 
 final _destinasiFuture = Supabase.instance.client.from('destinasi').select().order('urutan');
 
@@ -153,26 +154,27 @@ class BerandaPage extends StatelessWidget {
             child: Text('Jelajahi Pelang', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
           ),
           const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _Kategori(Icons.set_meal, 'Ikan', Color(0xFFDBEAFE), Color(0xFF2563EB)),
-                _Kategori(Icons.pool, 'Kolam', Color(0xFFCCFBF1), Color(0xFF0D9488)),
-                _Kategori(Icons.park, 'Alam', Color(0xFFDCFCE7), Color(0xFF16A34A)),
-                _Kategori(Icons.restaurant, 'Kuliner', Color(0xFFFFEDD5), Color(0xFFEA580C)),
-                _Kategori(Icons.grid_view, 'Lainnya', Color(0xFFF3E8FF), Color(0xFF9333EA)),
+                _Kategori(Icons.set_meal, 'Ikan', const Color(0xFFDBEAFE), const Color(0xFF2563EB), () => bukaKategori(context, 'Ikan', onBeli)),
+                _Kategori(Icons.pool, 'Kolam', const Color(0xFFCCFBF1), const Color(0xFF0D9488), () => bukaKategori(context, 'Kolam', onBeli)),
+                _Kategori(Icons.park, 'Alam', const Color(0xFFDCFCE7), const Color(0xFF16A34A), () => bukaKategori(context, 'Alam', onBeli)),
+                _Kategori(Icons.restaurant, 'Kuliner', const Color(0xFFFFEDD5), const Color(0xFFEA580C), () => bukaKategori(context, 'Kuliner', onBeli)),
+                _Kategori(Icons.grid_view, 'Lainnya', const Color(0xFFF3E8FF), const Color(0xFF9333EA), () => bukaKategori(context, 'Lainnya', onBeli)),
               ],
             ),
           ),
           const SizedBox(height: 28),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(children: [
-              Text('Destinasi Populer', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-              Spacer(),
-              Text('Lihat Semua', style: TextStyle(color: hijauB, fontWeight: FontWeight.w700)),
+              const Text('Destinasi Populer', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              const Spacer(),
+              InkWell(onTap: () => bukaKategori(context, 'Lainnya', onBeli),
+                child: const Text('Lihat Semua', style: TextStyle(color: hijauB, fontWeight: FontWeight.w700))),
             ]),
           ),
           const SizedBox(height: 16),
@@ -193,11 +195,11 @@ class BerandaPage extends StatelessWidget {
                   children: [
                     for (final d in snap.data!)
                       _Destinasi(
-                        d['nama'].toString().contains('Koi') ? 'assets/hero.jpg'
-                          : d['nama'].toString().contains('Perahu') ? 'assets/perahu.jpg' : 'assets/kuliner.jpg',
+                        fotoUntuk(d['nama'].toString()),
                         d['nama'].toString(),
                         (d['keterangan'] ?? '').toString(),
                         d['rating'].toString(),
+                        () => bukaDetail(context, d, onBeli),
                       ),
                   ],
                 );
@@ -294,9 +296,12 @@ class _InfoMini extends StatelessWidget {
 
 class _Kategori extends StatelessWidget {
   final IconData ikon; final String label; final Color latar; final Color warna;
-  const _Kategori(this.ikon, this.label, this.latar, this.warna);
+  final VoidCallback onTap;
+  const _Kategori(this.ikon, this.label, this.latar, this.warna, this.onTap);
   @override
-  Widget build(BuildContext context) => Column(children: [
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap, borderRadius: BorderRadius.circular(18),
+    child: Column(children: [
     Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: latar, borderRadius: BorderRadius.circular(18)),
@@ -304,14 +309,16 @@ class _Kategori extends StatelessWidget {
     ),
     const SizedBox(height: 8),
     Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-  ]);
+  ]));
 }
 
 class _Destinasi extends StatelessWidget {
   final String foto; final String nama; final String ket; final String rating;
-  const _Destinasi(this.foto, this.nama, this.ket, this.rating);
+  final VoidCallback onTap;
+  const _Destinasi(this.foto, this.nama, this.ket, this.rating, this.onTap);
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap, child: Container(
     width: 210,
     margin: const EdgeInsets.only(right: 16),
     decoration: BoxDecoration(
@@ -345,5 +352,5 @@ class _Destinasi extends StatelessWidget {
         ),
       ],
     ),
-  );
+  ));
 }
