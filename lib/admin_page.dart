@@ -113,11 +113,16 @@ class _AdminPageState extends State<AdminPage> {
       ]),
     );
 
-  Widget _grafik7Hari() {
+  Widget _grafik7Hari({bool parkirMode = false}) {
     final hari = List.generate(
         7, (i) => DateTime.now().subtract(Duration(days: 6 - i)));
     final nilai = hari.map((h) {
       final tgl = h.toIso8601String().substring(0, 10);
+      if (parkirMode) {
+        return parkir
+            .where((t) => t['waktu_masuk'].toString().substring(0, 10) == tgl)
+            .fold(0, (a, t) => a + ((t['tarif'] as num?)?.toInt() ?? 0));
+      }
       return transaksi
           .where((t) => t['tanggal_kunjungan'].toString() == tgl && _lunas(t))
           .fold(0, (a, t) => a + _total(t));
@@ -129,8 +134,10 @@ class _AdminPageState extends State<AdminPage> {
       decoration: BoxDecoration(
           color: Colors.white, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Pendapatan 7 Hari Terakhir',
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+        Text(parkirMode
+                ? 'Pendapatan Parkir 7 Hari Terakhir'
+                : 'Pendapatan Tiket 7 Hari Terakhir',
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
         const SizedBox(height: 16),
         SizedBox(height: 140, child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -216,6 +223,8 @@ class _AdminPageState extends State<AdminPage> {
         ),
         const SizedBox(height: 14),
         _grafik7Hari(),
+        const SizedBox(height: 14),
+        _grafik7Hari(parkirMode: true),
       ]),
     );
   }
