@@ -281,17 +281,18 @@ class _AdminPageState extends State<AdminPage> {
 
   Widget _pager(int halaman, int totalItem, ValueChanged<int> pindah) {
     final totalHal = totalItem == 0 ? 1 : (totalItem / 10).ceil();
+    if (totalHal <= 1) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        OutlinedButton.icon(
+        IconButton.filledTonal(
           onPressed: halaman > 0 ? () => pindah(halaman - 1) : null,
-          icon: const Icon(Icons.chevron_left), label: const Text('Sebelumnya')),
+          icon: const Icon(Icons.chevron_left)),
         Text('Halaman ${halaman + 1} dari $totalHal',
             style: const TextStyle(fontWeight: FontWeight.w700)),
-        OutlinedButton.icon(
+        IconButton.filledTonal(
           onPressed: halaman + 1 < totalHal ? () => pindah(halaman + 1) : null,
-          icon: const Icon(Icons.chevron_right), label: const Text('Berikutnya')),
+          icon: const Icon(Icons.chevron_right)),
       ]),
     );
   }
@@ -423,6 +424,7 @@ class _AdminPageState extends State<AdminPage> {
           final id = o['id'].toString();
           final izinDia = izinOrang[id] ?? {};
           return Card(
+            color: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18)),
@@ -441,16 +443,9 @@ class _AdminPageState extends State<AdminPage> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: Text(o['email'].toString(),
-                        style: const TextStyle(fontWeight: FontWeight.w800))),
-                    Chip(
-                      label: Text(o['role'].toString(),
-                          style: const TextStyle(fontSize: 11)),
-                      backgroundColor: o['role'] == 'superadmin'
-                          ? _kuning.withValues(alpha: .3)
-                          : _hijau.withValues(alpha: .12),
-                      side: BorderSide.none,
-                      visualDensity: VisualDensity.compact,
-                    ),
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 14))),
                   ]),
                   const SizedBox(height: 6),
                   if (roleSaya == 'superadmin' && id != sayaId)
@@ -463,9 +458,12 @@ class _AdminPageState extends State<AdminPage> {
                       onChanged: (r) { if (r != null) _gantiRole(id, r); },
                     )
                   else
-                    Text('role: ${o['role']}',
+                    Text('Role: ${o['role']} (akun Anda)',
                         style: const TextStyle(color: Colors.black54)),
                   const SizedBox(height: 8),
+                  const Text('Izin petugas:',
+                      style: TextStyle(color: Colors.black54, fontSize: 12)),
+                  const SizedBox(height: 6),
                   Wrap(spacing: 8, children: [
                     for (final izin in _semuaIzin)
                       FilterChip(
