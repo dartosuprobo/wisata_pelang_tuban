@@ -25,7 +25,7 @@ class BerandaPage extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               SizedBox(
-                height: 500, width: double.infinity,
+                height: 542, width: double.infinity,
                 child: Image.asset(
                   'assets/hero.jpg',
                   fit: BoxFit.cover,
@@ -109,7 +109,7 @@ class BerandaPage extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: 0, right: 0, bottom: -42,
+                left: 0, right: 0, bottom: 0,
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 20),
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -148,7 +148,7 @@ class BerandaPage extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 66),
+          const SizedBox(height: 24),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
             child: Text('Jelajahi Pelang', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
