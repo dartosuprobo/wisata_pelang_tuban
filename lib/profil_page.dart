@@ -5,6 +5,7 @@ import 'petugas_page.dart';
 import 'admin_page.dart';
 import 'loket_page.dart';
 import 'parkir_page.dart';
+import 'tiket_saya_page.dart';
 
 const _hijau = Color(0xFF047857);
 
@@ -74,6 +75,9 @@ class _ProfilPageBaruState extends State<ProfilPageBaru> {
           child: Wrap(alignment: WrapAlignment.center, spacing: 8,
             children: izin.map((i) => Chip(label: Text('Petugas $i'))).toList())),
       const SizedBox(height: 28),
+      _menu(Icons.confirmation_number, 'Tiket Saya',
+          () => Navigator.push(context, MaterialPageRoute(
+              builder: (_) => const TiketSayaPage()))),
       if (role == 'admin' || role == 'superadmin')
         _menu(Icons.admin_panel_settings, 'Admin: Pengguna & Izin',
             () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminPage()))),
