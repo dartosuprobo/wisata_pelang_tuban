@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:math';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'kode_tiket.dart';
 
 const _hijau = Color(0xFF047857);
 const _hijauGelap = Color(0xFF064E3B);
@@ -107,8 +108,8 @@ class _TiketPageState extends State<TiketPage> {
               return;
             }
             setState(() => memproses = true);
-            final kodeBaru = 'WP-${100000 + Random().nextInt(900000)}';
             try {
+              final kodeBaru = await buatKodeTiket();
               await Supabase.instance.client.from('pemesanan').insert({
                 'kode': kodeBaru,
                 'nama_pemesan': namaCtrl.text.trim(),
@@ -116,6 +117,8 @@ class _TiketPageState extends State<TiketPage> {
                 'tanggal_kunjungan': tanggal.toIso8601String().substring(0, 10),
                 'jumlah': jumlah,
                 'total': total,
+                'status': 'menunggu_bayar',
+                'sumber': 'online',
               });
               setState(() { kode = kodeBaru; terbeli = true; });
             } catch (e) {
@@ -135,16 +138,16 @@ class _TiketPageState extends State<TiketPage> {
         if (terbeli) ...[
           const SizedBox(height: 20),
           _kartu(child: Column(children: [
-            const Icon(Icons.check_circle, color: _hijau, size: 40),
+            const Icon(Icons.hourglass_top, color: _kuning, size: 40),
             const SizedBox(height: 8),
-            const Text('Tiket Berhasil Dipesan', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+            const Text('Pesanan Diterima, Belum Dibayar', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
             Text('$jumlah orang  •  $tgl  •  ${rupiah(total)}', style: const TextStyle(color: Colors.black54)),
             const SizedBox(height: 16),
             QrImageView(data: 'WISATA-PELANG|${kode ?? ''}|$tgl|$jumlah|$total', size: 190),
             const SizedBox(height: 8),
             Text(kode ?? '', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2)),
             const SizedBox(height: 10),
-            const Text('Tunjukkan QR ini di pintu masuk', style: TextStyle(color: Colors.black54)),
+            const Text('Tunjukkan kode ini di loket dan bayar di sana.\nQR masuk aktif setelah pembayaran diterima petugas.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)),
           ])),
         ],
       ],

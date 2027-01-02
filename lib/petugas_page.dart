@@ -44,6 +44,7 @@ class _PetugasPageState extends State<PetugasPage> {
   Widget build(BuildContext context) {
     final status = hasil?['status']?.toString();
     final terpakai = status == 'terpakai';
+    final belumBayar = status == 'menunggu_bayar';
     return Scaffold(
       appBar: AppBar(
         title: const Text('Scan Tiket Petugas'),
@@ -67,13 +68,13 @@ class _PetugasPageState extends State<PetugasPage> {
               const Text('Arahkan kamera ke QR tiket pengunjung',
                   style: TextStyle(color: Colors.black54, fontSize: 16)),
             if (hasil != null) ...[
-              Icon(terpakai ? Icons.cancel : Icons.check_circle,
-                  color: terpakai ? Colors.red : _hijau, size: 56),
+              Icon(terpakai ? Icons.cancel : belumBayar ? Icons.payments : Icons.check_circle,
+                  color: terpakai ? Colors.red : belumBayar ? const Color(0xFFD97706) : _hijau, size: 56),
               const SizedBox(height: 10),
-              Text(terpakai ? 'TIKET SUDAH TERPAKAI' : 'TIKET VALID',
+              Text(terpakai ? 'TIKET SUDAH TERPAKAI' : belumBayar ? 'BELUM DIBAYAR' : 'TIKET VALID',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900,
-                      color: terpakai ? Colors.red : _hijau)),
+                      color: terpakai ? Colors.red : belumBayar ? const Color(0xFFD97706) : _hijau)),
               const SizedBox(height: 16),
               _baris('Kode', hasil!['kode'].toString()),
               _baris('Nama', hasil!['nama_pemesan'].toString()),
@@ -88,8 +89,8 @@ class _PetugasPageState extends State<PetugasPage> {
                   style: FilledButton.styleFrom(backgroundColor: _hijau,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  child: const Text('Tandai Terpakai & Izinkan Masuk',
-                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: Text(belumBayar ? 'Terima Pembayaran & Izinkan Masuk' : 'Tandai Terpakai & Izinkan Masuk',
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 ),
               const SizedBox(height: 12),
               OutlinedButton(

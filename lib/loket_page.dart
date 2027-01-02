@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'kode_tiket.dart';
 
 const _hijau = Color(0xFF047857);
 const _kuning = Color(0xFFF59E0B);
@@ -54,8 +55,8 @@ class _LoketPageState extends State<LoketPage> {
   Future<void> _jual() async {
     setState(() => memproses = true);
     final db = Supabase.instance.client;
-    final kode = 'WP-${100000 + Random().nextInt(900000)}';
     try {
+      final kode = await buatKodeTiket();
       await db.from('pemesanan').insert({
         'kode': kode,
         'nama_pemesan': namaCtrl.text.trim().isEmpty ? 'Pengunjung Loket' : namaCtrl.text.trim(),
@@ -81,14 +82,16 @@ class _LoketPageState extends State<LoketPage> {
 
   Future<Uint8List> _buatPdf() async {
     final doc = pw.Document();
+    for (var i = 1; i <= jumlahTerakhir; i++) {
     doc.addPage(pw.Page(
       pageFormat: PdfPageFormat.roll80,
       build: (_) => pw.Column(mainAxisSize: pw.MainAxisSize.min, children: [
         pw.Text('WISATA PELANG', style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
         pw.Text('Tuban', style: const pw.TextStyle(fontSize: 10)),
+        pw.Text('Tiket $i dari $jumlahTerakhir', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 8),
         pw.BarcodeWidget(barcode: pw.Barcode.qrCode(),
-            data: 'WISATA-PELANG|$kodeTerakhir|$tanggalTerakhir|$jumlahTerakhir',
+            data: 'WISATA-PELANG|$kodeTerakhir|$tanggalTerakhir|$jumlahTerakhir|$i',
             width: 130, height: 130),
         pw.SizedBox(height: 6),
         pw.Text(kodeTerakhir!, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
@@ -102,6 +105,7 @@ class _LoketPageState extends State<LoketPage> {
         pw.Text('Tunjukkan QR ini di pintu masuk', style: const pw.TextStyle(fontSize: 9)),
       ]),
     ));
+    }
     return doc.save();
   }
 
