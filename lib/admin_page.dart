@@ -29,6 +29,9 @@ class _AdminPageState extends State<AdminPage> {
   Map<String, Set<String>> izinOrang = {};
   String roleSaya = '';
   String filterStatus = 'semua';
+  int halamanTiket = 0;
+  int halamanParkir = 0;
+  String cariPengguna = '';
   bool memuat = true;
 
   String get hariIni => DateTime.now().toIso8601String().substring(0, 10);
@@ -190,10 +193,30 @@ class _AdminPageState extends State<AdminPage> {
     return RefreshIndicator(
       onRefresh: _muat,
       child: ListView(padding: const EdgeInsets.all(14), children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+                colors: [Color(0xFF065F46), Color(0xFF059669)]),
+            borderRadius: BorderRadius.circular(24)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Total Pendapatan Hari Ini',
+                style: TextStyle(color: Colors.white70, fontSize: 13)),
+            const SizedBox(height: 4),
+            Text(rupiah(pendapatan + parkirRp),
+                style: const TextStyle(color: Colors.white, fontSize: 30,
+                    fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text('Tiket ${rupiah(pendapatan)}  •  Parkir ${rupiah(parkirRp)}',
+                style: const TextStyle(color: Colors.white)),
+          ]),
+        ),
+        const SizedBox(height: 14),
         GridView.count(
-          crossAxisCount: 2, shrinkWrap: true,
+          crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
+          shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.35,
+          mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.25,
           children: [
             _kartuStat('Pendapatan hari ini', rupiah(pendapatan),
                 Icons.payments, _hijau),
@@ -256,6 +279,23 @@ class _AdminPageState extends State<AdminPage> {
     }
   }
 
+  Widget _pager(int halaman, int totalItem, ValueChanged<int> pindah) {
+    final totalHal = totalItem == 0 ? 1 : (totalItem / 10).ceil();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        OutlinedButton.icon(
+          onPressed: halaman > 0 ? () => pindah(halaman - 1) : null,
+          icon: const Icon(Icons.chevron_left), label: const Text('Sebelumnya')),
+        Text('Halaman ${halaman + 1} dari $totalHal',
+            style: const TextStyle(fontWeight: FontWeight.w700)),
+        OutlinedButton.icon(
+          onPressed: halaman + 1 < totalHal ? () => pindah(halaman + 1) : null,
+          icon: const Icon(Icons.chevron_right), label: const Text('Berikutnya')),
+      ]),
+    );
+  }
+
   Widget _tabLaporan() {
     final tampil = transaksi.where((t) =>
         filterStatus == 'semua' || t['status'] == filterStatus).toList();
@@ -273,7 +313,7 @@ class _AdminPageState extends State<AdminPage> {
               label: Text(s),
               selected: filterStatus == s,
               selectedColor: _hijau.withValues(alpha: .2),
-              onSelected: (_) => setState(() => filterStatus = s),
+              onSelected: (_) => setState(() { filterStatus = s; halamanTiket = 0; }),
             ),
         ]),
         const SizedBox(height: 12),
@@ -318,7 +358,7 @@ class _AdminPageState extends State<AdminPage> {
                 style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         const SizedBox(height: 8),
-        for (final t in parkir.take(20))
+        for (final t in parkir.skip(halamanParkir * 10).take(10))
           Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
@@ -331,11 +371,13 @@ class _AdminPageState extends State<AdminPage> {
                   style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
           ),
+        _pager(halamanParkir, parkir.length,
+            (h) => setState(() => halamanParkir = h)),
         const SizedBox(height: 16),
         const Text('Transaksi Tiket Terbaru',
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
         const SizedBox(height: 8),
-        for (final t in tampil.take(50))
+        for (final t in tampil.skip(halamanTiket * 10).take(10))
           Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
@@ -347,30 +389,69 @@ class _AdminPageState extends State<AdminPage> {
                   style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
           ),
+        _pager(halamanTiket, tampil.length,
+            (h) => setState(() => halamanTiket = h)),
       ]),
     );
   }
 
   Widget _tabPengguna() {
     final sayaId = Supabase.instance.client.auth.currentUser!.id;
-    return RefreshIndicator(
+    final tampilOrang = orang.where((o) => o['email'].toString()
+        .toLowerCase().contains(cariPengguna.toLowerCase())).toList();
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+        child: TextField(
+          onChanged: (v) => setState(() => cariPengguna = v),
+          decoration: InputDecoration(
+            hintText: 'Cari email pengguna...',
+            prefixIcon: const Icon(Icons.search, color: _hijau),
+            filled: true, fillColor: Colors.white,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none)),
+        ),
+      ),
+      Expanded(child: RefreshIndicator(
       onRefresh: _muat,
       child: ListView.builder(
         padding: const EdgeInsets.all(12),
-        itemCount: orang.length,
+        itemCount: tampilOrang.length,
         itemBuilder: (_, i) {
-          final o = orang[i];
+          final o = tampilOrang[i];
           final id = o['id'].toString();
           final izinDia = izinOrang[id] ?? {};
           return Card(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18)),
             margin: const EdgeInsets.only(bottom: 10),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(o['email'].toString(),
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Row(children: [
+                    CircleAvatar(
+                      backgroundColor: _hijau.withValues(alpha: .15),
+                      child: Text(o['email'].toString()[0].toUpperCase(),
+                          style: const TextStyle(
+                              color: _hijau, fontWeight: FontWeight.w900)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(o['email'].toString(),
+                        style: const TextStyle(fontWeight: FontWeight.w800))),
+                    Chip(
+                      label: Text(o['role'].toString(),
+                          style: const TextStyle(fontSize: 11)),
+                      backgroundColor: o['role'] == 'superadmin'
+                          ? _kuning.withValues(alpha: .3)
+                          : _hijau.withValues(alpha: .12),
+                      side: BorderSide.none,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ]),
                   const SizedBox(height: 6),
                   if (roleSaya == 'superadmin' && id != sayaId)
                     DropdownButton<String>(
@@ -400,7 +481,8 @@ class _AdminPageState extends State<AdminPage> {
           );
         },
       ),
-    );
+      )),
+    ]);
   }
 
   @override
