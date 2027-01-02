@@ -117,7 +117,7 @@ class _TiketPageState extends State<TiketPage> {
                 'tanggal_kunjungan': tanggal.toIso8601String().substring(0, 10),
                 'jumlah': jumlah,
                 'total': total,
-                'status': 'menunggu_bayar',
+                'status': 'menunggu',
                 'sumber': 'online',
               });
               setState(() { kode = kodeBaru; terbeli = true; });

@@ -44,7 +44,7 @@ class _PetugasPageState extends State<PetugasPage> {
   Widget build(BuildContext context) {
     final status = hasil?['status']?.toString();
     final terpakai = status == 'terpakai';
-    final belumBayar = status == 'menunggu_bayar';
+    final belumBayar = status == 'menunggu';
     return Scaffold(
       appBar: AppBar(
         title: const Text('Scan Tiket Petugas'),
