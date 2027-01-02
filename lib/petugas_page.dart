@@ -83,13 +83,25 @@ class _PetugasPageState extends State<PetugasPage> {
               _baris('Total', 'Rp${hasil!['total']}'),
               _baris('Status', status ?? '-'),
               const SizedBox(height: 20),
-              if (!terpakai)
+              if (belumBayar)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(16)),
+                  child: const Text(
+                      'Pengunjung belum membayar. Arahkan ke loket untuk '
+                      'membayar, setelah lunas baru scan ulang di sini.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              if (!terpakai && !belumBayar)
                 FilledButton(
                   onPressed: _tandai,
                   style: FilledButton.styleFrom(backgroundColor: _hijau,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  child: Text(belumBayar ? 'Terima Pembayaran & Izinkan Masuk' : 'Tandai Terpakai & Izinkan Masuk',
+                  child: const Text('Tandai Terpakai & Izinkan Masuk',
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 ),
               const SizedBox(height: 12),
